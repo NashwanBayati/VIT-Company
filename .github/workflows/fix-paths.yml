@@ -1,0 +1,19 @@
+name: fix-paths
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prefix asset paths with basePath
+        run: |
+          find . -path ./.git -prune -o -path ./.github -prune -o -type f \( -name '*.html' -o -name '*.js' -o -name '*.css' -o -name '*.json' -o -name '*.txt' \) -print0 | xargs -0 perl -pi -e 's{/VIT-Company/(images|scripts)/}{/$1/}g; s{(["'"'"'`(=])/(images|scripts)/}{$1/VIT-Company/$2/}g; s{(["'"'"'`])/icon\.png}{$1/VIT-Company/icon.png}g'
+          rm -rf .github
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --stat
+          git commit -m "Fix image paths for GitHub Pages basePath"
+          git push
