@@ -1,0 +1,23 @@
+name: Fix root Arabic index
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Copy Arabic index to root
+        run: |
+          cp ar/index.html index.html
+          head -c 500 index.html; echo
+          grep -o '/VIT-Company/images/nashwan.jpg' index.html | head
+          ls -la .nojekyll images/nashwan.jpg
+          rm -rf .github
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git status --short
+          git commit -m "Make root index.html Arabic"
+          git push
